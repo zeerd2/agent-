@@ -1,4 +1,4 @@
-
+import { memo } from 'react';
 import type { AgentRelation } from '../domain/relations/types';
 import type { Agent } from '../domain/agent';
 import { RelationsManager } from '../domain/relations/manager';
@@ -8,7 +8,7 @@ interface Props {
   relations: AgentRelation[];
 }
 
-export function RelationsNetwork({ agents, relations }: Props) {
+export const RelationsNetwork = memo(function RelationsNetwork({ agents, relations }: Props) {
   const manager = new RelationsManager(relations);
   const unlockedAgents = agents.filter(a => !a.locked);
 
@@ -34,7 +34,7 @@ export function RelationsNetwork({ agents, relations }: Props) {
 
   return (
     <div className="relations-network">
-      <h3>团队关系网络</h3>
+      <h3 title="关系度会在同一组的工程师成功完成项目时上升（+5）。高关系度的工程师一起工作能获得协作进度产出加成！">团队关系网络 💡</h3>
       <div className="relations-grid">
         {unlockedAgents.map((agentA, i) => (
           unlockedAgents.slice(i + 1).map(agentB => {
@@ -58,4 +58,4 @@ export function RelationsNetwork({ agents, relations }: Props) {
       </div>
     </div>
   );
-}
+});
