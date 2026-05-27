@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AnimatedNumber } from './AnimatedNumber';
 import type { SprintResult } from '../domain/simulation';
 import type { Incident } from '../domain/incident';
 
@@ -212,31 +213,31 @@ export function ResultReport({ result, projectCompleted, projectBonus, newlyUnlo
         <div className="result-stat-card">
            <span className="result-stat-label">🚀 进度</span>
           <span className={`result-stat-value positive ${pulseClass}`}>
-            +{progressDelta}
+            +<AnimatedNumber value={progressDelta} duration={700} />
           </span>
         </div>
         <div className="result-stat-card">
            <span className="result-stat-label">💰 花费</span>
           <span className={`result-stat-value ${pulseClass}`}>
-            ${result.cost}
+            $<AnimatedNumber value={result.cost} duration={700} />
           </span>
         </div>
         <div className="result-stat-card">
            <span className="result-stat-label">🐛 新 Bug</span>
           <span className={`result-stat-value ${bugsDelta > 0 ? 'negative' : 'positive'} ${pulseClass}`}>
-            {bugsDelta > 0 ? '+' : ''}{bugsDelta}
+            <AnimatedNumber value={bugsDelta} prefix={bugsDelta > 0 ? '+' : ''} duration={700} />
           </span>
         </div>
         <div className="result-stat-card">
            <span className="result-stat-label">🛠️ 技术债</span>
           <span className={`result-stat-value ${techDebtDelta > 0 ? 'negative' : 'positive'} ${pulseClass}`}>
-            {techDebtDelta > 0 ? '+' : ''}{techDebtDelta}
+            <AnimatedNumber value={techDebtDelta} prefix={techDebtDelta > 0 ? '+' : ''} duration={700} />
           </span>
         </div>
         <div className="result-stat-card">
            <span className="result-stat-label">😊 士气</span>
           <span className={`result-stat-value ${moraleDelta >= 0 ? 'positive' : 'negative'} ${pulseClass}`}>
-            {moraleDelta > 0 ? '+' : ''}{moraleDelta}
+            <AnimatedNumber value={moraleDelta} prefix={moraleDelta > 0 ? '+' : ''} duration={700} />
           </span>
         </div>
       </div>
