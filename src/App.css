@@ -136,8 +136,9 @@ body {
 .agent-card:active:not(.locked),
 .project-card:active,
 .strategy-card:active {
-  transform: scale(0.97);
-  transition: transform 0.1s ease;
+  transform: scale(0.96);
+  transition: transform 0.08s ease;
+  filter: brightness(0.92);
 }
 
 .agent-card:active:not(.locked)::after,
@@ -159,7 +160,9 @@ body {
 
 @keyframes card-select-pop {
   0% { transform: scale(1); }
-  40% { transform: scale(1.04); }
+  30% { transform: scale(1.05); }
+  60% { transform: scale(0.98); }
+  80% { transform: scale(1.02); }
   100% { transform: scale(1); }
 }
 
@@ -187,6 +190,49 @@ body {
   position: relative;
   overflow: hidden;
   box-shadow: 0 0 8px rgba(0, 240, 255, 0.08);
+  touch-action: manipulation;
+}
+
+.agent-card.pressing {
+  transform: scale(0.97);
+  transition: transform 0.1s ease;
+}
+
+/* Ripple Effect - Enhanced */
+.ripple-circle {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  margin-left: -50px;
+  margin-top: -50px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.35), rgba(0, 240, 255, 0.1) 40%, transparent 70%);
+  pointer-events: none;
+  animation: ripple-expand 0.6s ease-out forwards;
+  z-index: 0;
+}
+
+@keyframes ripple-expand {
+  0% { transform: scale(0); opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+/* Click burst effect */
+.click-burst {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 0;
+  animation: burst-particle 0.4s ease-out forwards;
+}
+
+@keyframes burst-particle {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--burst-dx), var(--burst-dy)) scale(0); opacity: 0; }
 }
 
 .agent-card::before {
@@ -274,6 +320,12 @@ body {
   position: relative;
   overflow: hidden;
   box-shadow: 0 0 8px rgba(0, 240, 255, 0.08);
+  touch-action: manipulation;
+}
+
+.project-card.pressing {
+  transform: scale(0.97);
+  transition: transform 0.1s ease;
 }
 
 .project-card::before {
@@ -412,6 +464,12 @@ body {
   position: relative;
   overflow: hidden;
   box-shadow: 0 0 8px rgba(0, 240, 255, 0.08);
+  touch-action: manipulation;
+}
+
+.strategy-card.pressing {
+  transform: scale(0.97);
+  transition: transform 0.1s ease;
 }
 
 .strategy-card::before {
@@ -499,9 +557,10 @@ body {
 .btn-run:hover:not(:disabled)::after { opacity: 0.7; }
 
 .btn-run:active:not(:disabled) {
-  transform: translateY(1px) scale(0.97);
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
-  transition: transform 0.1s ease;
+  transform: translateY(1px) scale(0.95);
+  box-shadow: 0 0 4px rgba(0, 240, 255, 0.15);
+  transition: transform 0.08s ease;
+  filter: brightness(0.9);
 }
 
 .btn-run:disabled {
@@ -833,6 +892,52 @@ body {
   align-items: center;
   gap: 8px;
   font-size: 0.95rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.4s ease, transform 0.4s ease, background 0.3s ease;
+}
+
+.dashboard-item.item-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.dashboard-item.item-enter {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dashboard-item.item-flash {
+  background: rgba(0, 240, 255, 0.15);
+  border-radius: 4px;
+  animation: dashboard-flash 0.6s ease-out;
+}
+
+@keyframes dashboard-flash {
+  0% { background: rgba(0, 240, 255, 0.3); transform: scale(1.03); }
+  100% { background: rgba(0, 240, 255, 0); transform: scale(1); }
+}
+
+/* Staggered entry animation */
+.dashboard-item.item-enter {
+  animation: dashboard-slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes dashboard-slide-in {
+  0% { opacity: 0; transform: translateY(12px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Value change pulse */
+.dashboard-value-change {
+  display: inline-block;
+  animation: value-pulse 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes value-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15); }
+  100% { transform: scale(1); }
 }
 
 .dashboard-item .label {
@@ -873,6 +978,7 @@ body {
   background: linear-gradient(90deg, #00f0ff, #00ff88);
   transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
+  box-shadow: 0 0 8px rgba(0, 255, 136, 0.3);
 }
 
 .funds-bar-fill::after {
@@ -1312,6 +1418,189 @@ body {
 .toast-desc {
   color: var(--text-h);
   font-size: 0.8rem;
+}
+
+/* Celebration Overlay */
+.celebration-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.celebration-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.3), transparent 70%);
+  animation: celebration-flash-anim 0.8s ease-out forwards;
+}
+
+@keyframes celebration-flash-anim {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(2); }
+}
+
+.celebration-confetti {
+  position: absolute;
+  top: -10%;
+  left: var(--confetti-x);
+  width: var(--confetti-size);
+  height: var(--confetti-size);
+  background: var(--confetti-color);
+  border-radius: 2px;
+  opacity: 0;
+  transform: rotate(var(--confetti-rotation));
+  animation: confetti-fall 1.5s ease-in forwards;
+  animation-delay: var(--confetti-delay);
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--confetti-rotation)) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(50vh) rotate(calc(var(--confetti-rotation) + 180deg)) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(110vh) rotate(calc(var(--confetti-rotation) + 360deg)) scale(0.5);
+  }
+}
+
+/* ==========================================
+   Enhanced Achievement Unlock Animations
+   ========================================== */
+
+/* Light Burst Rays */
+.light-burst {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 1051;
+}
+
+.light-ray {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 2px;
+  height: 0;
+  background: linear-gradient(to top, rgba(0, 255, 136, 0.8), transparent);
+  transform-origin: bottom center;
+  animation: ray-shoot 0.8s ease-out forwards;
+}
+
+@keyframes ray-shoot {
+  0% { height: 0; opacity: 1; }
+  40% { height: 120px; opacity: 1; }
+  100% { height: 200px; opacity: 0; }
+}
+
+/* Screen Shake */
+.screen-shake {
+  animation: screen-shake-anim 0.4s ease-out;
+}
+
+@keyframes screen-shake-anim {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-3px, -2px); }
+  20% { transform: translate(3px, 1px); }
+  30% { transform: translate(-2px, 3px); }
+  40% { transform: translate(2px, -1px); }
+  50% { transform: translate(-1px, 2px); }
+  60% { transform: translate(1px, -2px); }
+  70% { transform: translate(-1px, 1px); }
+}
+
+/* Glow Aura on Toast Emoji */
+.toast-glow-aura {
+  position: absolute;
+  top: 50%;
+  left: 36px;
+  width: 60px;
+  height: 60px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 255, 136, 0.4), transparent 70%);
+  pointer-events: none;
+  animation: aura-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes aura-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+  50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0.2; }
+}
+
+/* Shimmer Sweep on Toast */
+.toast-shimmer-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.toast-shimmer-sweep::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -100%;
+  width: 60%;
+  height: 200%;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.15) 45%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0.15) 55%,
+    transparent 70%
+  );
+  animation: shimmer-sweep-anim 0.8s ease-out 0.3s forwards;
+}
+
+@keyframes shimmer-sweep-anim {
+  0% { left: -100%; }
+  100% { left: 200%; }
+}
+
+/* Badge Reveal Animation */
+.achievement-toast .badge-reveal {
+  display: inline-block;
+  animation: badge-reveal-anim 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
+}
+
+@keyframes badge-reveal-anim {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  60% { transform: scale(1.3) rotate(10deg); opacity: 1; }
+  80% { transform: scale(0.9) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Streaking Stars behind the toast */
+.toast-streak {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.toast-streak.active {
+  animation: streak-fly 0.5s ease-out forwards;
+}
+
+@keyframes streak-fly {
+  0% { opacity: 1; transform: translateX(0) scaleX(1); }
+  100% { opacity: 0; transform: translateX(-60px) scaleX(3); }
 }
 
 /* Achievement Panel */

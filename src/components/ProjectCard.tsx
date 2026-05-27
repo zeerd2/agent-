@@ -1,5 +1,7 @@
+import { useRef, useCallback } from 'react';
 import type { Project, DifficultyLevel } from '../domain/project';
 import { DIFFICULTY_CONFIGS } from '../domain/project';
+import { useRipple, RippleEffect } from './useRipple';
 
 interface Props {
   project: Project;
@@ -19,13 +21,27 @@ export function ProjectCard({ project, selected, onSelect }: Props) {
   const progressPct = Math.round((project.progress / project.maxProgress) * 100);
   const config = DIFFICULTY_CONFIGS[project.difficultyLevel];
   const color = DIFFICULTY_COLORS[project.difficultyLevel];
+  const { ripples, pressing, handlePointerDown, handlePointerUp, handlePointerLeave } = useRipple();
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    handlePointerDown(e, cardRef.current);
+  }, [handlePointerDown]);
 
   return (
     <div
-      className={`project-card ${selected ? 'selected' : ''}`}
+      ref={cardRef}
+      className={`project-card ${selected ? 'selected' : ''} ${pressing ? 'pressing' : ''}`}
       onClick={() => onSelect(project.id)}
+      onPointerDown={onPointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerLeave}
       style={{ borderLeft: `4px solid ${color}` }}
     >
+      {ripples.map(ripple => (
+        <RippleEffect key={ripple.id} x={ripple.x} y={ripple.y} />
+      ))}
+
       <div className="project-header">
         <span className="difficulty-badge" style={{ backgroundColor: color }}>
           {config.emoji} {config.label}

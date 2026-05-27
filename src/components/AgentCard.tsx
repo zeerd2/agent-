@@ -1,5 +1,7 @@
+import { useRef, useCallback } from 'react';
 import type { Agent } from '../domain/agent';
 import { agentEffectiveness } from '../domain/agent';
+import { useRipple, RippleEffect } from './useRipple';
 
 interface Props {
   agent: Agent;
@@ -10,6 +12,12 @@ interface Props {
 
 export function AgentCard({ agent, selected, onToggle, onOpenSkillTree }: Props) {
   const eff = agentEffectiveness(agent).toFixed(1);
+  const { ripples, pressing, handlePointerDown, handlePointerUp, handlePointerLeave } = useRipple();
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    handlePointerDown(e, cardRef.current);
+  }, [handlePointerDown]);
 
   if (agent.locked) {
     return (
@@ -46,9 +54,17 @@ export function AgentCard({ agent, selected, onToggle, onOpenSkillTree }: Props)
 
   return (
     <div
-      className={`agent-card ${selected ? 'selected' : ''}`}
+      ref={cardRef}
+      className={`agent-card ${selected ? 'selected' : ''} ${pressing ? 'pressing' : ''}`}
       onClick={() => onToggle(agent.id)}
+      onPointerDown={onPointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerLeave}
     >
+      {ripples.map(ripple => (
+        <RippleEffect key={ripple.id} x={ripple.x} y={ripple.y} />
+      ))}
+
       {isOverworked && (
         <span className="overwork-warning">⚠️ 过劳警告</span>
       )}

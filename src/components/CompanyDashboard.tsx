@@ -28,6 +28,36 @@ function RatingBadge({ rating, title }: { rating: string; title: string }) {
   );
 }
 
+function DashboardItem({ label, children, delay = 0 }: { label: string; children: React.ReactNode; delay?: number }) {
+  const [visible, setVisible] = useState(false);
+  const [flash, setFlash] = useState(false);
+  const prevChildrenRef = useRef(children);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay]);
+
+  useEffect(() => {
+    if (prevChildrenRef.current !== children) {
+      setFlash(true);
+      const timer = setTimeout(() => setFlash(false), 600);
+      prevChildrenRef.current = children;
+      return () => clearTimeout(timer);
+    }
+  }, [children]);
+
+  return (
+    <div
+      className={`dashboard-item ${visible ? 'item-enter' : 'item-hidden'} ${flash ? 'item-flash' : ''}`}
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <span className="label">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 export function CompanyDashboard({ gameState }: Props) {
   const { funds, sprintCount, projects, completedProjectIds, unlockedAchievementIds, history } = gameState;
 
@@ -54,34 +84,30 @@ export function CompanyDashboard({ gameState }: Props) {
 
   return (
     <div className="company-dashboard">
-      <div className="dashboard-item funds-container">
-        <span className="label">💰 资金:</span>
+      <DashboardItem label="💰 资金:" delay={100}>
         <div className={`funds-bar ${isLowFunds ? 'danger-flash' : ''}`}>
           <div className="funds-bar-fill" style={{ width: `${fundsPercent}%` }}></div>
           <span className="funds-text">
             <AnimatedNumber value={funds} prefix="$" duration={600} />
           </span>
         </div>
-      </div>
+      </DashboardItem>
 
-      <div className="dashboard-item">
-        <span className="label">📊 评级:</span>
+      <DashboardItem label="📊 评级:" delay={200}>
         <RatingBadge rating={ratingResult.rating} title={ratingResult.title} />
-      </div>
+      </DashboardItem>
 
-      <div className="dashboard-item">
-        <span className="label">🏆 成就:</span>
+      <DashboardItem label="🏆 成就:" delay={300}>
         <span className="value">
           <AnimatedNumber value={unlockedAchievementsCount} duration={400} /> / {totalAchievements}
         </span>
-      </div>
+      </DashboardItem>
 
-      <div className="dashboard-item">
-        <span className="label">回合 #</span>
+      <DashboardItem label="回合 #" delay={400}>
         <span className="value highlight">
           <AnimatedNumber value={sprintCount} duration={400} />
         </span>
-      </div>
+      </DashboardItem>
     </div>
   );
 }
